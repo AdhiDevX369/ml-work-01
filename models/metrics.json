@@ -1,0 +1,22 @@
+{
+  "run_id": "20261218T091056Z-d43fe218",
+  "rows": 699689,
+  "train_rows": 489781,
+  "valid_rows": 104953,
+  "test_rows": 104955,
+  "fences_moved": 111479,
+  "winner": "balanced",
+  "threshold": 0.71,
+  "valid_f1": 0.5340234366247676,
+  "valid_accuracy": 0.8018446352176689,
+  "test_f1": 0.5131390085017113,
+  "test_accuracy": 0.8319470249154399,
+  "test_precision": 0.529508943830466,
+  "test_recall": 0.49775088358145014,
+  "test_roc_auc": 0.8320876379055696,
+  "accuracy_up_threshold": 0.68,
+  "accuracy_up_f1": 0.5226538471479155,
+  "accuracy_up_accuracy": 0.824029345910152,
+  "plain_iterations": 29,
+  "balanced_iterations": 28
+}

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attrition desk</title>
+  <style>
+    :root {
+      --bg: #e6e3dc;
+      --panel: #f7f6f3;
+      --ink: #1c1917;
+      --muted: #5f584f;
+      --line: #d3cdc3;
+      --flag: #8d2c1c;
+      --clear: #1b5a38;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.35 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 12px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -0.02em; }
+    #meta { color: var(--muted); font-size: 13px; }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 292px;
+      gap: 14px;
+      align-items: start;
+      max-width: 1080px;
+      padding: 14px 20px 32px;
+    }
+    .case, aside {
+      background: var(--panel);
+      border: 1px solid var(--line);
+    }
+    .case { padding: 12px 14px 18px; }
+    aside { position: sticky; top: 14px; padding: 14px 14px 16px; }
+    .profiles { display: flex; margin-bottom: 4px; }
+    .profiles button {
+      font: inherit;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .profiles button + button { margin-left: -1px; }
+    .profiles button.on { background: var(--ink); color: #f7f6f3; border-color: var(--ink); position: relative; }
+    h2 {
+      margin: 16px 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+    input, select {
+      width: 100%;
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #c9c2b6;
+      padding: 6px 8px;
+    }
+    input:focus, select:focus { outline: 2px solid #1c1917; outline-offset: 0; }
+    .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink); font-size: 14px; }
+    .check input { width: auto; }
+    .score {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr) 40px;
+      gap: 8px;
+      align-items: center;
+      margin: 7px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .score input { padding: 0; accent-color: #1c1917; }
+    .score b { color: var(--ink); font-weight: 560; text-align: right; font-variant-numeric: tabular-nums; }
+    .eyebrow { margin: 0; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    #status { margin: 2px 0 0; font-size: 22px; font-weight: 650; letter-spacing: -0.03em; }
+    #prob { margin: 8px 0 0; font-size: 40px; line-height: 1; font-weight: 560; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .bar { height: 8px; margin-top: 12px; background: #e4dfd6; }
+    .bar span { display: block; height: 100%; width: 0; background: var(--clear); }
+    aside.flag #status, aside.flag #prob { color: var(--flag); }
+    aside.flag .bar span { background: var(--flag); }
+    aside.clear #status, aside.clear #prob { color: var(--clear); }
+    #signals { list-style: none; margin: 14px 0 0; padding: 0; }
+    #signals li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    #signals li span { color: var(--muted); }
+    button.record {
+      width: 100%;
+      margin-top: 14px;
+      font: inherit;
+      background: var(--ink);
+      color: #f7f6f3;
+      border: 0;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    button.record:disabled { opacity: 0.5; cursor: default; }
+    #recorded, #held { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    #held { margin-top: 14px; }
+    @media (max-width: 800px) {
+      main { grid-template-columns: 1fr; }
+      aside { position: static; order: -1; }
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Attrition desk</h1>
+    <div id="meta">Opening the case file</div>
+  </header>
+  <main>
+    <section class="case">
+      <div class="profiles" id="profiles">
+        <button type="button" data-profile="Stayer">Stayer</button>
+        <button type="button" data-profile="Leaver" class="on">Leaver</button>
+      </div>
+      <form id="case" autocomplete="off"></form>
+    </section>
+    <aside id="rail" class="clear">
+      <p class="eyebrow">Decision</p>
+      <p id="status">—</p>
+      <p id="prob">—</p>
+      <div class="bar"><span id="fill"></span></div>
+      <ul id="signals"></ul>
+      <button class="record" id="record" type="button">Record review</button>
+      <p id="recorded"></p>
+      <p id="held"></p>
+    </aside>
+  </main>
+  <script>
+    const ROLE = [
+      ["department", "Department"],
+      ["job_role", "Role"],
+      ["work_mode", "Work mode"],
+      ["gender", "Gender"],
+      ["marital_status", "Marital status"],
+      ["education_level", "Education"]
+    ];
+    const FACTS = [
+      ["age", "Age", "1"],
+      ["job_level", "Job level", "1"],
+      ["monthly_income", "Monthly income", "50"],
+      ["salary_hike_pct", "Salary hike %", "0.1"],
+      ["stock_option_level", "Stock options", "1"],
+      ["years_at_company", "Years here", "0.1"],
+      ["total_working_years", "Working years", "0.1"],
+      ["years_since_promotion", "Years since promotion", "0.1"],
+      ["num_prior_companies", "Prior companies", "1"],
+      ["commute_minutes", "Commute, minutes", "1"],
+      ["overtime_hours_per_week", "Overtime hours / week", "0.1"],
+      ["business_travel_days_per_year", "Travel days / year", "1"],
+      ["training_hours", "Training hours", "1"]
+    ];
+    const SCORES = [
+      ["burnout_score", "Burnout"],
+      ["engagement_score", "Engagement"],
+      ["manager_support_score", "Manager support"],
+      ["work_life_balance_score", "Work-life balance"],
+      ["performance_rating", "Performance"],
+      ["last_review_score", "Last review"],
+      ["perceived_ai_job_risk", "AI job risk"]
+    ];
+
+    const form = document.getElementById("case");
+    const rail = document.getElementById("rail");
+    let desk = null;
+    let timer = 0;
+    let profile = "Leaver";
+
+    function field(labelText) {
+      const wrap = document.createElement("label");
+      wrap.className = "field";
+      const name = document.createElement("span");
+      name.textContent = labelText;
+      wrap.append(name);
+      return wrap;
+    }
+
+    function build() {
+      const roleTitle = document.createElement("h2");
+      roleTitle.textContent = "Role";
+      const roleGrid = document.createElement("div");
+      roleGrid.className = "grid";
+      for (const [key, label] of ROLE) {
+        const wrap = field(label);
+        const select = document.createElement("select");
+        select.name = key;
+        for (const choice of desk.choices[key]) {
+          const option = document.createElement("option");
+          option.value = choice;
+          option.textContent = choice;
+          select.append(option);
+        }
+        select.addEventListener("change", schedule);
+        wrap.append(select);
+        roleGrid.append(wrap);
+      }
+      const ai = document.createElement("label");
+      ai.className = "check";
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.name = "uses_ai_tools_at_work";
+      box.addEventListener("change", schedule);
+      ai.append(box, document.createTextNode("Uses AI tools at work"));
+
+      const factTitle = document.createElement("h2");
+      factTitle.textContent = "Job facts";
+      const factGrid = document.createElement("div");
+      factGrid.className = "grid";
+      for (const [key, label, step] of FACTS) {
+        const wrap = field(label);
+        const input = document.createElement("input");
+        input.type = "number";
+        input.name = key;
+        input.min = desk.ranges[key].min;
+        input.max = desk.ranges[key].max;
+        input.step = step;
+        input.addEventListener("input", schedule);
+        wrap.append(input);
+        factGrid.append(wrap);
+      }
+
+      const scoreTitle = document.createElement("h2");
+      scoreTitle.textContent = "Scores";
+      const scores = document.createElement("div");
+      for (const [key, label] of SCORES) {
+        const row = document.createElement("label");
+        row.className = "score";
+        const name = document.createElement("span");
+        name.textContent = label;
+        const input = document.createElement("input");
+        input.type = "range";
+        input.name = key;
+        input.min = desk.ranges[key].min;
+        input.max = desk.ranges[key].max;
+        input.step = "0.1";
+        const value = document.createElement("b");
+        value.textContent = "–";
+        input.addEventListener("input", () => {
+          value.textContent = Number(input.value).toFixed(1);
+          schedule();
+        });
+        row.append(name, input, value);
+        scores.append(row);
+      }
+      form.append(roleTitle, roleGrid, ai, factTitle, factGrid, scoreTitle, scores);
+    }
+
+    function read() {
+      const values = {};
+      let ready = true;
+      for (const el of form.elements) {
+        if (!el.name) continue;
+        if (el.type === "checkbox") values[el.name] = el.checked ? 1 : 0;
+        else if (el.type === "number" || el.type === "range") {
+          const number = Number(el.value);
+          if (!Number.isFinite(number)) ready = false;
+          values[el.name] = number;
+        } else values[el.name] = el.value;
+      }
+      return ready ? values : null;
+    }
+
+    function apply(name) {
+      profile = name;
+      const source = desk.examples[name] || {};
+      for (const button of document.querySelectorAll(".profiles button")) {
+        button.classList.toggle("on", button.dataset.profile === name);
+      }
+      for (const el of form.elements) {
+        if (!el.name || source[el.name] == null) continue;
+        if (el.type === "checkbox") el.checked = Number(source[el.name]) >= 0.5;
+        else el.value = source[el.name];
+        if (el.type === "range") el.parentElement.querySelector("b").textContent = Number(el.value).toFixed(1);
+      }
+      preview();
+    }
+
+    function signals(values) {
+      const rows = [];
+      if (values.burnout_score >= 5) rows.push(["Burnout", "High"]);
+      if (values.engagement_score <= 5.5) rows.push(["Engagement", "Low"]);
+      if (values.overtime_hours_per_week >= 8) rows.push(["Overtime", "High"]);
+      if (values.manager_support_score <= 5.5) rows.push(["Manager support", "Low"]);
+      if (values.work_mode === "Onsite") rows.push(["Work mode", "Onsite"]);
+      return rows;
+    }
+
+    function paint(data, values) {
+      const flagged = data.attrition === "Yes";
+      rail.className = flagged ? "flag" : "clear";
+      document.getElementById("status").textContent = flagged ? "Flag for review" : "Clear";
+      const pct = Math.round(data.probability * 100);
+      document.getElementById("prob").textContent = pct + "%";
+      document.getElementById("fill").style.width = Math.max(0, Math.min(100, data.probability * 100)) + "%";
+      const list = document.getElementById("signals");
+      list.replaceChildren();
+      const rows = signals(values);
+      if (!rows.length) {
+        const item = document.createElement("li");
+        item.textContent = "No strong leave signal";
+        list.append(item);
+      } else {
+        for (const [name, note] of rows) {
+          const item = document.createElement("li");
+          const left = document.createElement("span");
+          left.textContent = name;
+          item.append(left, document.createTextNode(note));
+          list.append(item);
+        }
+      }
+    }
+
+    async function preview() {
+      const values = read();
+      if (!values) return;
+      const response = await fetch("/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values)
+      });
+      if (!response.ok) {
+        document.getElementById("status").textContent = "Cannot score";
+        return;
+      }
+      paint(await response.json(), values);
+    }
+
+    function schedule() {
+      clearTimeout(timer);
+      timer = setTimeout(preview, 80);
+    }
+
+    async function record() {
+      const values = read();
+      const button = document.getElementById("record");
+      if (!values) return;
+      button.disabled = true;
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values)
+      });
+      button.disabled = false;
+      const note = document.getElementById("recorded");
+      if (!response.ok) {
+        note.textContent = "The review was not recorded.";
+        return;
+      }
+      const data = await response.json();
+      note.textContent = "Recorded " + data.trace_id + ". Form values were not stored.";
+    }
+
+    document.getElementById("record").addEventListener("click", record);
+    for (const button of document.querySelectorAll(".profiles button")) {
+      button.addEventListener("click", () => apply(button.dataset.profile));
+    }
+
+    fetch("/desk").then(async (response) => {
+      if (!response.ok) {
+        document.getElementById("meta").textContent = "The model is not available.";
+        return;
+      }
+      desk = await response.json();
+      document.getElementById("meta").textContent =
+        "Flag at " + Math.round(desk.threshold * 100) + "%  ·  accuracy " +
+        (desk.accuracy * 100).toFixed(1) + "%";
+      document.getElementById("held").textContent =
+        "Held-out precision " + (desk.precision * 100).toFixed(0) +
+        "%  ·  recall " + (desk.recall * 100).toFixed(0) + "%";
+      build();
+      apply("Leaver");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{"ts":"2026-12-18T09:10:15.272+00:00","run_id":"20261218T091014Z-ad5dfb78","event":"run","ok":false,"duration_ms":703.6}
+{"ts":"2026-12-18T09:10:56.865+00:00","run_id":"20261218T091056Z-d43fe218","event":"span","name":"load","ok":true,"duration_ms":383.667}
+{"ts":"2026-12-18T09:10:56.999+00:00","run_id":"20261218T091056Z-d43fe218","event":"span","name":"fingerprint","ok":true,"duration_ms":133.771}
+{"ts":"2026-12-18T09:11:10.065+00:00","run_id":"20261218T091056Z-d43fe218","event":"span","name":"fit","ok":true,"duration_ms":13065.084}
+{"ts":"2026-12-18T09:11:10.071+00:00","run_id":"20261218T091056Z-d43fe218","event":"run","ok":true,"winner":"balanced","threshold":0.61,"test_f1":0.5327428455814581,"test_accuracy":0.8019627459387356,"test_roc_auc":0.8320876379055696,"sha256":"36cfca47220129c9000320a4d9e2e6c351e00cab3f0556c472f6884016604194","data_sha256":"ea78fe32aa737b9408455a424ecf45865c3d67957989d47fd7713ed82016b784","rows":699689,"duration_ms":13588.3,"sklearn":"1.10.0"}
